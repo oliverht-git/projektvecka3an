@@ -244,3 +244,4 @@ document.getElementById("signup-button").addEventListener("click", function() {
     showScreen("signup-screen");
     document.getElementById("create-username").focus();
 });
+

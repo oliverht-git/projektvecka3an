@@ -12,7 +12,7 @@ body {
 
 .navbar {
     background-color: black;
-    padding: 20px;
+    padding: 5px;
     color: white;
     font-size: 18px;
     font-family: 'new times roman';
@@ -20,8 +20,13 @@ body {
     border: 2px solid white;
     border-radius: 0px;
     text-align: center;
-    position: absolute;
-    margin-top: 0px;
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 100vw;
+
 
 }
 
@@ -138,7 +143,7 @@ div .hide-signup-form {
     box-shadow: 0 8px 24px rgb(255 255 255 / 12%);
 }
 
-.profile-card > img {
+.profile-card>img {
     display: block;
     width: 100%;
     height: 330px;
@@ -294,7 +299,7 @@ div .hide-signup-form {
 }
 
 .confirm-dialog-actions button,
-.profile-friends > button {
+.profile-friends>button {
     margin: 0;
     padding: 10px 16px;
     transform: none;
@@ -324,7 +329,7 @@ div .hide-signup-form {
     margin: 0 0 10px;
 }
 
-.notifications > p {
+.notifications>p {
     margin: 0;
     color: #d9dce1;
 }
@@ -368,4 +373,12 @@ div .hide-signup-form {
 
 .discovery {
     margin-top: 40px;
+}
+
+.terms-container {
+    max-width: 600px;
+    margin: 150px auto 0;
+    padding: 1em;
+    border: solid 2px white;
+    display: hidden;
 }

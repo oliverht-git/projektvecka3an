@@ -631,3 +631,10 @@ window.addEventListener("storage", function(event) {
         displayProfilePicture();
     }
 });
+
+
+
+function acceptTerms(){
+    localStorage.setItem("termsAccepted", "true");
+    document.querySelector(".terms-container").style.display = "none";
+}
