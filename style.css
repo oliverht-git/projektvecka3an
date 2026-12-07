@@ -417,3 +417,10 @@ div .hide-signup-form {
     border: solid 2px white;
     display: hidden;
 }
+
+.accept {
+    left: 50%;
+    transform: translateX(-50%);
+    position: fixed;
+
+}
