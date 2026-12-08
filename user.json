@@ -16,6 +16,14 @@
       "active": true,
       "lastLogin": "2026-12-08T12:04:44.977Z",
       "passwordHash": "$2a$10$Z44t.acI4ppMeCNLab1EPuT3Wxv3jGCktfSg2z4gwX5CQSdICKR8e"
+    },
+    {
+      "id": "3f3f077a-b97d-4ea6-b27a-5e5f5ace8757",
+      "email": "dsa@dsa",
+      "username": "testanvändare2",
+      "active": true,
+      "lastLogin": "2026-12-08T20:06:29.194Z",
+      "passwordHash": "$2a$10$MTzR9gk6IfCe8.9MR2Os2uw9rvrFz01E39pLkUeCa8K/eVaXg7X4e"
     }
   ],
   "requests": [],

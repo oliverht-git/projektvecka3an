@@ -10,18 +10,20 @@
 
     <div class="navbar">
         <a href="main.html"><h1 class="title">LBSradarn</h1></a>
-        <a href="chatt.html">Chatt</a>
+        <a class="chat-btn" href="chatt.html">Chatt</a>
         <p id="display-name" class="account-name"></p>
-        <img id="profile-picture-display" class="profile-picture" src="normalpfp.svg" alt="Profilbild">
+        <button id="change-profile-picture-button" class="btn"><img id="profile-picture-display" class="profile-picture" src="normalpfp.svg" alt="Profilbild"></button>
+        <input type="file" id="profile-picture-input" accept="image/*" style="display: none;">    
+        <main>
+            <section id="profile-screen">
+            <h1 class="h1">Profil</h1>
+            </section>
+        </main>
     </div>
 
 
 
-    <main>
-        <section id="profile-screen">
-            <h1 class="h1">Profil</h1>
-        </section>
-    </main>
+
 
     <section id="incoming-requests" class="incoming-requests" aria-labelledby="incoming-requests-title">
         <h2 id="incoming-requests-title">Förfrågningar</h2>
@@ -45,14 +47,13 @@
 
             <form id="settings-form" class="sett">
                 <label for="change-username">Ändra användarnamn:</label>
-                <input type="text" id="change-username" name="change-username" minlength="3" maxlength="20" required>
+                <input type="text" id="change-username" name="change-username" minlength="3" maxlength="16" required>
                 <input type="submit" value="Spara ändringar">
             </form>
         </section>
     </main>
 
-    <input type="file" id="profile-picture-input" accept="image/*" style="display: none;">
-    <button id="change-profile-picture-button" class="btn">Ändra profilbild</button>
+
 
     <script src="account.js"></script>
 </body>
