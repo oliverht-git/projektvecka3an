@@ -64,8 +64,8 @@ a {
     text-decoration: none;
     margin: 0 10px;
     padding: 5px 10px;
-    margin-top: 10px;
-    margin-left: 10px;
+    margin-top: 0;
+    margin-left: 0;
 }
 
 .account-name {
@@ -94,19 +94,21 @@ form {
 }
 
 .profile-picture {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-top: 10px;
+    margin-left: 90%;
+}
+
+.profile-picture-link {
     position: fixed;
     top: 10px;
     right: 10px;
-    z-index: 10;
-    display: block;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    object-fit: cover;
+    padding: 0;
     margin: 0;
-    border: 2px solid white;
-    background-color: #d9dce1;
-    box-sizing: border-box;
+    z-index: 10;
 }
 
 .profile-picture-link .profile-picture {

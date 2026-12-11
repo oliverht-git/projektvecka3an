@@ -7,14 +7,17 @@
     <link rel="stylesheet" href="chatt.css">
     <link rel="stylesheet" href="report.css">
 </head>
-<body>
-    <header class="chat-header">
-        <h1>Chatt</h1>        
-        <a href="main.html">Tillbaka</a>
-        <a href="profil.html" aria-label="Gå till profilen">
+
+<div class="navbar">
+        <h1 class="title">Chatt</h1>        
+        <a class="back-btn" href="main.html">Tillbaka</a>
+        <a href="profil.html" class="profile-picture-link" aria-label="Gå till profilen">
             <img id="profile-picture-display" class="profile-picture" src="normalpfp.svg" alt="Profilbild">
-        </a>
-    </header>
+        </a>    
+        <p id="display-name" class="account-name"></p>
+</div>
+
+<body>
     <main class="chat-layout">
         <aside class="conversation-panel" aria-label="Konversationer">
             <h2>Konversationer</h2>

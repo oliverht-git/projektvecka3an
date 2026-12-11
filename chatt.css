@@ -8,38 +8,98 @@ body {
     min-height: 100vh;
 }
 
-.chat-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 76px;
-    padding: 8px 20px;
-    border-bottom: 1px solid #444;
-}
-
-.chat-header h1,
-.active-chat-header h2 {
+.navbar {
+    background-color: black;
+    padding: 0;
+    color: white;
+    font-size: 18px;
+    font-family: 'new times roman';
     margin: 0;
+    border: 2px solid white;
+    border-radius: 0px;
+    text-align: center;
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 98.5vw;
+    max-height: 8vh;
+    height: 100%;
+
+
 }
 
-.chat-header a {
+.title {
+    font-size: 36px;
+    margin: 0 0;
+    text-align: center;
+    position: fixed;
+    top: 1vh;
+    left: 1px;
+}
+
+.back-btn {
+    background-color: white;
+    color: black;
+    border: 2px solid white;
+    font-size: 20px;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 1vh;
+}
+
+a {
     color: white;
     text-decoration: none;
+    margin: 0 10px;
+    padding: 5px 10px;
+    margin-top: 0;
+    margin-left: 0;
 }
 
-.chat-header > a:last-child {
-    display: block;
-    width: 52px;
-    height: 52px;
-}
-
-.chat-header .profile-picture {
-    display: block;
+.profile-picture {
+    width: 100px;
+    height: 100px;
     border-radius: 50%;
     object-fit: cover;
-    width: 52px;
-    height: 52px;
+    margin-top: 10px;
+    margin-left: 90%;
+}
+
+.profile-picture-link {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    padding: 0;
     margin: 0;
+    z-index: 10;
+}
+
+.profile-picture-link .profile-picture {
+    display: block;
+    position: fixed;
+    top: 12%;
+    left: 96%;
+    width: 3vw;
+    height: 6vh;
+    margin: 0;
+    border: 2px solid white;
+    background-color: #d9dce1;
+    box-sizing: border-box;
+}
+
+.account-name {
+    font-size: 24px;
+    position: fixed;
+    top: 2vh;
+    left: 82%;
+    max-width: calc(100vw - 75vw);
+    margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: white;
 }
 
 .chat-layout {
