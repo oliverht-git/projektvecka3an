@@ -23,7 +23,7 @@ body {
     left: 50%;
     transform: translateX(-50%);
     width: 100%;
-    max-width: 98.5vw;
+    max-width: 100vw;
     max-height: 8vh;
     height: 100%;
 
@@ -37,8 +37,11 @@ body {
     border: 2px solid white;
 }
 
-.search {
-    width:
+.search-box {
+    width: 10vw;
+    top: 10%;
+    position: fixed;
+    left: min(2.5vw, 3vw); 
 }
 
 .title {

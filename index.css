@@ -33,12 +33,43 @@ form {
     top: 0;
 }
 
+.lärare-box{
+    position: absolute;
+    top: 87%;
+    left: 52%;
+}
+
+.lärare{
+    position: absolute;
+    top: 85%;
+    left: 52%;
+}
+
+.elev-box{
+    position: absolute;
+    top: 87%;
+    left: 48%;
+}
+
+.elev{
+    position: absolute;
+    top: 85%;
+    left: 48%;
+}
+
 .h1 {
     font-size: 36px;
     margin: 20px 0;
     text-align: center;
     margin-top: 200px;
     margin-left: 10px;
+}
+
+.submit-btn{
+    position: absolute;
+    top: 89%;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 
