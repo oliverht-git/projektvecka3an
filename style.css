@@ -39,6 +39,11 @@ body {
 
 }
 
+.friend-sidebar{
+    width: 10vw;
+    
+}
+
 .friends {
     background-color: white;
     color: black;
