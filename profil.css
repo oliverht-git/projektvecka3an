@@ -23,7 +23,7 @@ body {
     left: 50%;
     transform: translateX(-50%);
     width: 100%;
-    max-width: 98.5vw;
+    max-width: 100vw;
     max-height: 8vh;
     height: 100%;
 
@@ -296,4 +296,11 @@ form {
     top: 1vh;
     left: 90%;
     border: 2px solid white;
+}
+
+.custom-profile {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
 }

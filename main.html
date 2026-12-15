@@ -59,23 +59,32 @@
     </div>
 </main>
 
-<dialog id="friends-dialog" class="friends-dialog" aria-labelledby="friends-dialog-title">
-    <div class="friends-dialog-header">
-        <h2 id="friends-dialog-title">Vänner</h2>
-        <button class="dialog-close" type="button" data-close-dialog="friends-dialog" aria-label="Stäng">×</button>
-    </div>
-    <p id="friends-dialog-status" role="status">Laddar vänlistan...</p>
-    <div id="friends-dialog-list" class="friends-list"></div>
-</dialog>
 
-<dialog id="remove-friend-dialog" class="confirm-dialog" aria-labelledby="remove-friend-title">
-    <h2 id="remove-friend-title">Ta bort vän?</h2>
-    <p id="remove-friend-message">Är du säker på att du vill ta bort denna användaren?</p>
-    <div class="confirm-dialog-actions">
-        <button id="cancel-remove-friend" type="button">Avbryt</button>
-        <button id="confirm-remove-friend" type="button">Ta bort</button>
-    </div>
-</dialog>
+    <dialog id="friends-dialog" class="friends-dialog" aria-labelledby="friends-dialog-title">
+        <div class="friends-dialog-header">
+            <h2 id="friends-dialog-title">Vänner</h2>
+            <button class="dialog-close" type="button" data-close-dialog="friends-dialog" aria-label="Stäng">×</button>
+        </div>
+        <p id="friends-dialog-status" role="status">Laddar vänlistan...</p>
+        <div id="friends-dialog-list" class="friends-list"></div>
+
+        <section id="incoming-requests" class="incoming-requests" aria-labelledby="incoming-requests-title">
+            <h2 id="incoming-requests-title">Förfrågningar</h2>
+            <p id="requests-status" role="status">Laddar förfrågningar...</p>
+            <div id="requests-list" class="requests-list"></div>
+        </section>
+    </dialog>
+
+    <dialog id="remove-friend-dialog" class="confirm-dialog" aria-labelledby="remove-friend-title">
+        <h2 id="remove-friend-title">Ta bort vän?</h2>
+        <p id="remove-friend-message">Är du säker på att du vill ta bort denna användaren?</p>
+        <div class="confirm-dialog-actions">
+            <button id="cancel-remove-friend" type="button">Avbryt</button>
+            <button id="confirm-remove-friend" type="button">Ta bort</button>
+        </div>
+    </dialog>
+
+
 
 <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-dialog-title">
     <form id="report-form">

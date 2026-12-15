@@ -41,7 +41,7 @@ body {
     width: 10vw;
     top: 10%;
     position: fixed;
-    left: min(2.5vw, 3vw); 
+    left: min(2.5vw, 3vw);
 }
 
 .title {
@@ -177,4 +177,24 @@ a {
 
 ul {
     list-style-type: none;
+}
+
+.name-change {
+    position: absolute;
+    top: 78%;
+    left: min(2vw, 3vw);
+    font-size: 16px;
+}
+
+.input-name-change {
+    position: absolute;
+    top: 82%;
+    left: min(2vw, 3vw);
+    width: 10.7vw;
+}
+
+.name-change-submit {
+    position: absolute;
+    top: 86%;
+    left: 3%;
 }

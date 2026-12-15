@@ -28,6 +28,16 @@
             <li><button class="logout-btn" id="logout-button">Logga ut</button></li>
             <li><button class="delete-btn" id="delete-account-button">Radera konto</button></li>
         </ul>
+        <main>
+            <section id="settings-screen" class="custom-profile">
+
+                <form id="settings-form" class="sett">
+                    <label for="change-username" class="name-change">Ändra användarnamn:</label>
+                    <input type="text" id="change-username" class="input-name-change" name="change-username" minlength="3" maxlength="16" required>
+                    <input type="submit" value="Spara ändringar" class="name-change-submit">
+                </form>
+            </section>
+        </main>
 
         <form>
         <input class="search-box" id="searcher" placeholder="sök" type="search"/>
