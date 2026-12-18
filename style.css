@@ -1,10 +1,15 @@
+:root {
+    --friend-sidebar-width: clamp(180px, 20vw, 280px);
+}
+
 body {
     color: white;
     font-size: 16px;
     font-family: 'new times roman';
     background-color: black;
     margin: 0;
-    padding: 0;
+    padding: 0 0 0 var(--friend-sidebar-width);
+    box-sizing: border-box;
     min-height: 100vh;
 }
 
@@ -39,19 +44,18 @@ body {
 
 }
 
-.friend-sidebar{
-    width: 10vw;
-    
-}
-
-.friends {
-    background-color: white;
-    color: black;
-    border: 2px solid white;
-    font-size: 20px;
+.friend-sidebar {
     position: fixed;
-    left: 62%;
-    top: 2vh;
+    z-index: 5;
+    top: 10vh;
+    left: 0;
+    width: var(--friend-sidebar-width);
+    height: 90vh;
+    padding: 16px;
+    border: 2px solid white;
+    background-color: #101010;
+    box-sizing: border-box;
+    overflow-y: auto;
 }
 
 .settings-btn {
@@ -113,6 +117,16 @@ div .hide-signup-form {
 
 [hidden] {
     display: none !important;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
 }
 
 
@@ -243,7 +257,6 @@ div .hide-signup-form {
     opacity: 0.55;
 }
 
-.friends-dialog,
 .confirm-dialog {
     width: min(440px, calc(100vw - 40px));
     max-height: min(70vh, 640px);
@@ -254,39 +267,144 @@ div .hide-signup-form {
     color: white;
 }
 
-.friends-dialog::backdrop,
 .confirm-dialog::backdrop {
     background: rgb(0 0 0 / 70%);
 }
 
-.friends-dialog-header,
+.friends-sidebar-header,
 .friend-row,
 .confirm-dialog-actions {
     display: flex;
     align-items: center;
 }
 
-.friends-dialog-header {
+.friends-sidebar-header {
     justify-content: space-between;
 }
 
-.friends-dialog-header h2,
+.friends-sidebar-header h2,
 .confirm-dialog h2 {
     margin: 0;
 }
 
-.friends-dialog-header .dialog-close {
+.sidebar-section-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 10px;
+    border: 1px solid #777;
+    background: #202124;
+    color: white;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-section-toggle:hover,
+.sidebar-section-toggle:focus-visible {
+    border-color: white;
+}
+
+.sidebar-count {
+    min-width: 1.5em;
+    text-align: right;
+}
+
+.friends-sidebar-header {
+    margin: 8px 0 10px;
+}
+
+.sidebar-search-input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 9px;
+    border: 1px solid #777;
+    background: #171717;
+    color: white;
+    box-sizing: border-box;
+}
+
+.sidebar-search-status {
+    margin: 8px 0;
+    color: #d9dce1;
+}
+
+.add-friend-toggle {
+    margin-top: 16px;
+}
+
+.people-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+.people-search-form button,
+.add-friend-button {
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #777;
+    background: #252525;
+    color: white;
+    cursor: pointer;
+}
+
+.people-search-form button {
+    width: 100%;
+}
+
+.people-search-results,
+.requests-list {
+    display: grid;
+    gap: 8px;
+}
+
+.request-card,
+.people-search-result {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #444;
+    background: #202124;
+}
+
+.request-card img,
+.people-search-result img {
     width: 36px;
     height: 36px;
     margin: 0;
-    padding: 0;
-    transform: none;
-    border: 1px solid #777;
     border-radius: 50%;
-    background: transparent;
+    object-fit: cover;
+}
+
+.request-card-name,
+.people-search-result-name {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.request-card button,
+.people-search-result button {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 7px;
+    border: 1px solid #777;
+    background: #252525;
     color: white;
-    font-size: 24px;
     cursor: pointer;
+}
+
+.request-card button:disabled,
+.people-search-result button:disabled {
+    cursor: default;
+    opacity: 0.65;
 }
 
 .friends-list {
@@ -295,7 +413,7 @@ div .hide-signup-form {
 }
 
 .friend-row {
-    gap: 12px;
+    gap: 8px;
     min-width: 0;
     padding: 10px;
     border: 1px solid #444;
@@ -303,7 +421,29 @@ div .hide-signup-form {
     background: #202124;
 }
 
-.friend-row img {
+.friend-open-button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    transform: none;
+    border: 0;
+    background: transparent;
+    color: white;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.friend-open-button:hover .friend-row-name,
+.friend-open-button:focus-visible .friend-row-name {
+    text-decoration: underline;
+}
+
+.friend-open-button img {
     width: 48px;
     height: 48px;
     flex: 0 0 48px;

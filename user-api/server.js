@@ -540,6 +540,7 @@ function createServer() {
 
             if (request.method === "GET" && url.pathname === "/api/users/profiles") {
                 const excludedEmail = (url.searchParams.get("exclude") || "").trim().toLowerCase();
+                const searchTerm = (url.searchParams.get("search") || "").trim().toLowerCase();
                 const userData = await ensureUserIds();
                 const viewer = userData.users.find(user => user.email === excludedEmail);
                 const hiddenEmails = new Set([excludedEmail]);
@@ -576,7 +577,7 @@ function createServer() {
                             || hiddenEmails.has(email)
                             || seenEmails.has(email)
                             || seenIds.has(user.id)
-                            || (viewer && (skipCounts.get(user.id) || 0) >= 4)
+                            || (!searchTerm && viewer && (skipCounts.get(user.id) || 0) >= 4)
                         ) {
                             return false;
                         }
@@ -595,7 +596,8 @@ function createServer() {
                                 ? user.profilePicture
                                 : null
                         };
-                    });
+                    })
+                    .filter(profile => !searchTerm || profile.username.toLowerCase().includes(searchTerm));
                 sendJson(response, 200, { profiles });
                 return;
             }
@@ -908,6 +910,7 @@ function createServer() {
                         const peerUsername = typeof peer.username === "string" ? peer.username.trim() : "";
                         return {
                             id: chat.id,
+                            peerId,
                             username: peerUsername && peerUsername.toLowerCase() !== peer.email.toLowerCase()
                                 ? peerUsername
                                 : "Användare",

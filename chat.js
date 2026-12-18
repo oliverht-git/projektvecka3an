@@ -13,6 +13,7 @@ const messageInput = document.getElementById("message-input");
 const sendMessageButton = document.getElementById("send-message-button");
 
 let chats = [];
+const requestedFriendId = new URLSearchParams(window.location.search).get("friendId");
 let selectedChatId = new URLSearchParams(window.location.search).get("id");
 let isLoadingChats = false;
 let isLoadingMessages = false;
@@ -105,6 +106,14 @@ async function loadChats() {
         chats = result.chats;
         showChatStatus(chats.length ? "" : "Du har inga konversationer ännu. Acceptera en förfrågan för att börja chatta.");
 
+        const requestedFriendChat = requestedFriendId
+            ? chats.find(chat => chat.peerId === requestedFriendId)
+            : null;
+        if (requestedFriendChat) {
+            selectedChatId = requestedFriendChat.id;
+            history.replaceState(null, "", `chatt.html?id=${encodeURIComponent(selectedChatId)}`);
+        }
+
         const selectedChat = chats.find(chat => chat.id === selectedChatId);
         if (selectedChat) {
             canSendSelectedChat = selectedChat.canSendMessage !== false;
@@ -116,7 +125,7 @@ async function loadChats() {
             activeChatPicture.src = selectedChat.profilePicture || "normalpfp.svg";
             emptyState.hidden = true;
             activeChat.hidden = false;
-        } else if (chats.length && !selectedChatId) {
+        } else if (chats.length && !selectedChatId && !requestedFriendId) {
             selectChat(chats[0]);
         } else if (!selectedChat) {
             selectedChatId = null;

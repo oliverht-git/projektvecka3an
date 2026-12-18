@@ -171,11 +171,12 @@ test("sends profile requests and accepts them from the recipient profile", async
     }
 
     const profilesResponse = await fetch(
-        `${baseUrl}/api/users/profiles?exclude=${encodeURIComponent("requester@example.com")}`
+        `${baseUrl}/api/users/profiles?exclude=${encodeURIComponent("requester@example.com")}&search=cipi`
     );
     const { profiles } = await profilesResponse.json();
     const recipient = profiles.find(profile => profile.username === "Recipient");
     assert.ok(recipient && recipient.id);
+    assert.equal(profiles.length, 1);
 
     const sendResponse = await fetch(`${baseUrl}/api/users/requests`, {
         method: "POST",
@@ -184,6 +185,11 @@ test("sends profile requests and accepts them from the recipient profile", async
     });
     assert.equal(sendResponse.status, 200);
     assert.equal((await sendResponse.json()).status, "pending");
+
+    const pendingSearchResponse = await fetch(
+        `${baseUrl}/api/users/profiles?exclude=${encodeURIComponent("requester@example.com")}&search=recipient`
+    );
+    assert.deepEqual((await pendingSearchResponse.json()).profiles, []);
 
     const incomingResponse = await fetch(
         `${baseUrl}/api/users/requests?email=${encodeURIComponent("recipient@example.com")}`
@@ -298,6 +304,7 @@ test("removes a friend and deletes the shared conversation for both users", asyn
     );
     const { chats } = await chatsResponse.json();
     assert.equal(chats.length, 1);
+    assert.equal(chats[0].peerId, friend.id);
     const chatUrl = `${baseUrl}/api/chats/${chats[0].id}/messages`;
     const messageResponse = await fetch(chatUrl, {
         method: "POST",

@@ -354,8 +354,16 @@ if (profileCard) {
 
 const incomingRequests = document.getElementById("incoming-requests");
 if (incomingRequests) {
+    const incomingRequestsToggle = document.getElementById("incoming-requests-toggle");
+    const incomingRequestsCount = document.getElementById("incoming-requests-count");
     const requestsStatus = document.getElementById("requests-status");
     const requestsList = document.getElementById("requests-list");
+
+    incomingRequestsToggle.addEventListener("click", function() {
+        const isOpening = incomingRequests.hidden;
+        incomingRequests.hidden = !isOpening;
+        incomingRequestsToggle.setAttribute("aria-expanded", String(isOpening));
+    });
 
     async function loadIncomingRequests() {
         const account = getActiveAccount();
@@ -375,6 +383,7 @@ if (incomingRequests) {
                 throw new Error("Servern returnerade en ogiltig lista med förfrågningar.");
             }
 
+            incomingRequestsCount.textContent = String(result.requests.length);
             requestsList.replaceChildren();
             if (result.requests.length === 0) {
                 requestsStatus.textContent = "Du har inga nya förfrågningar.";
@@ -434,31 +443,44 @@ if (incomingRequests) {
     loadIncomingRequests();
 }
 
-const friendsDialog = document.getElementById("friends-dialog");
-const openFriendsButton = document.getElementById("open-friends-button");
+const friendsSidebar = document.getElementById("friends-sidebar");
+const friendsSidebarList = document.getElementById("friends-sidebar-list");
 const profileFriendsToggle = document.getElementById("toggle-profile-friends");
 const profileFriendsList = document.getElementById("profile-friends-list");
-const friendsDialogList = document.getElementById("friends-dialog-list");
 const profileFriendsItems = document.getElementById("profile-friends-items");
-const friendsDialogStatus = document.getElementById("friends-dialog-status");
+const friendsSidebarStatus = document.getElementById("friends-sidebar-status");
+const friendsSearchInput = document.getElementById("friends-search");
+const friendsSearchStatus = document.getElementById("friends-search-status");
 const profileFriendsStatus = document.getElementById("profile-friends-status");
 const removeFriendDialog = document.getElementById("remove-friend-dialog");
 
-if (friendsDialog || profileFriendsToggle) {
+if (friendsSidebar || profileFriendsToggle) {
     let friends = [];
     let friendToRemove = null;
     const confirmRemoveFriendButton = document.getElementById("confirm-remove-friend");
     const cancelRemoveFriendButton = document.getElementById("cancel-remove-friend");
     const removeFriendMessage = document.getElementById("remove-friend-message");
+    const addFriendToggle = document.getElementById("add-friend-toggle");
+    const addFriendPanel = document.getElementById("add-friend-panel");
+    const peopleSearchForm = document.getElementById("people-search-form");
+    const peopleSearchInput = document.getElementById("people-search");
+    const peopleSearchStatus = document.getElementById("people-search-status");
+    const peopleSearchResults = document.getElementById("people-search-results");
 
     function renderFriends() {
-        [friendsDialogList, profileFriendsItems].forEach(function(container) {
+        [friendsSidebarList, profileFriendsItems].forEach(function(container) {
             if (!container) {
                 return;
             }
 
             container.replaceChildren();
-            friends.forEach(function(friend) {
+            const searchTerm = container === friendsSidebarList && friendsSearchInput
+                ? friendsSearchInput.value.trim().toLowerCase()
+                : "";
+            const visibleFriends = friends.filter(friend =>
+                friend.username.toLowerCase().includes(searchTerm)
+            );
+            visibleFriends.forEach(function(friend) {
                 const row = document.createElement("article");
                 row.className = "friend-row";
 
@@ -470,9 +492,18 @@ if (friendsDialog || profileFriendsToggle) {
                     image.src = "normalpfp.svg";
                 };
 
-                const name = document.createElement("p");
+                const openChatButton = document.createElement("button");
+                openChatButton.className = "friend-open-button";
+                openChatButton.type = "button";
+                openChatButton.setAttribute("aria-label", `Öppna chatten med ${friend.username}`);
+                openChatButton.addEventListener("click", function() {
+                    window.location.href = `chatt.html?friendId=${encodeURIComponent(friend.id)}`;
+                });
+
+                const name = document.createElement("span");
                 name.className = "friend-row-name";
                 name.textContent = friend.username;
+                openChatButton.append(image, name);
 
                 const removeButton = document.createElement("button");
                 removeButton.className = "friend-remove-button";
@@ -486,17 +517,24 @@ if (friendsDialog || profileFriendsToggle) {
                     removeFriendDialog.showModal();
                 });
 
-                row.append(image, name, removeButton);
+                row.append(openChatButton, removeButton);
                 container.append(row);
             });
         });
 
         const emptyMessage = friends.length ? "" : "Du har inga vänner ännu.";
-        if (friendsDialogStatus) {
-            friendsDialogStatus.textContent = emptyMessage;
+        if (friendsSidebarStatus) {
+            friendsSidebarStatus.textContent = emptyMessage;
         }
         if (profileFriendsStatus) {
             profileFriendsStatus.textContent = emptyMessage;
+        }
+        if (friendsSearchStatus && friendsSearchInput) {
+            const hasQuery = friendsSearchInput.value.trim().length > 0;
+            friendsSearchStatus.textContent = hasQuery && friendsSidebarList.children.length === 0
+                ? "Inga vänner matchade sökningen."
+                : "";
+            friendsSearchStatus.hidden = !friendsSearchStatus.textContent;
         }
     }
 
@@ -505,8 +543,8 @@ if (friendsDialog || profileFriendsToggle) {
         if (!account) {
             friends = [];
             renderFriends();
-            if (friendsDialogStatus) {
-                friendsDialogStatus.textContent = "Logga in för att se din vänlista.";
+            if (friendsSidebarStatus) {
+                friendsSidebarStatus.textContent = "Logga in för att se din vänlista.";
             }
             if (profileFriendsStatus) {
                 profileFriendsStatus.textContent = "Logga in för att se din vänlista.";
@@ -514,8 +552,8 @@ if (friendsDialog || profileFriendsToggle) {
             return;
         }
 
-        if (friendsDialogStatus) {
-            friendsDialogStatus.textContent = "Laddar vänlistan...";
+        if (friendsSidebarStatus) {
+            friendsSidebarStatus.textContent = "Laddar vänlistan...";
         }
         if (profileFriendsStatus && profileFriendsList && !profileFriendsList.hidden) {
             profileFriendsStatus.textContent = "Laddar vänlistan...";
@@ -548,8 +586,8 @@ if (friendsDialog || profileFriendsToggle) {
             renderFriends();
         } catch (error) {
             console.error("Kunde inte hämta vänlistan:", error);
-            if (friendsDialogStatus) {
-                friendsDialogStatus.textContent = "Vänlistan kunde inte laddas. Försök igen.";
+            if (friendsSidebarStatus) {
+                friendsSidebarStatus.textContent = "Vänlistan kunde inte laddas. Försök igen.";
             }
             if (profileFriendsStatus && profileFriendsList && !profileFriendsList.hidden) {
                 profileFriendsStatus.textContent = "Vänlistan kunde inte laddas. Försök igen.";
@@ -557,18 +595,108 @@ if (friendsDialog || profileFriendsToggle) {
         }
     }
 
-    if (openFriendsButton && friendsDialog) {
-        openFriendsButton.addEventListener("click", function() {
-            friendsDialog.showModal();
-            loadFriends();
+    if (friendsSidebar) {
+        loadFriends();
+    }
+
+    if (friendsSearchInput) {
+        friendsSearchInput.addEventListener("input", renderFriends);
+    }
+
+    if (addFriendToggle && addFriendPanel) {
+        addFriendToggle.addEventListener("click", function() {
+            const isOpening = addFriendPanel.hidden;
+            addFriendPanel.hidden = !isOpening;
+            addFriendToggle.setAttribute("aria-expanded", String(isOpening));
         });
     }
 
-    document.querySelectorAll("[data-close-dialog='friends-dialog']").forEach(function(button) {
-        button.addEventListener("click", function() {
-            friendsDialog.close();
+    if (peopleSearchForm && peopleSearchInput && peopleSearchStatus && peopleSearchResults) {
+        peopleSearchForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            const account = getActiveAccount();
+            const searchTerm = peopleSearchInput.value.trim();
+            if (!account) {
+                peopleSearchStatus.textContent = "Logga in för att söka efter användare.";
+                return;
+            }
+            if (searchTerm.length < 2) {
+                peopleSearchStatus.textContent = "Skriv minst två tecken för att söka.";
+                return;
+            }
+
+            peopleSearchStatus.textContent = "Söker...";
+            peopleSearchResults.replaceChildren();
+            try {
+                const response = await fetch(
+                    `/api/users/profiles?exclude=${encodeURIComponent(account.email)}&search=${encodeURIComponent(searchTerm)}`
+                );
+                if (!response.ok) {
+                    throw new Error(`Servern svarade med status ${response.status}.`);
+                }
+
+                const result = await response.json();
+                if (!Array.isArray(result.profiles)) {
+                    throw new Error("Servern returnerade en ogiltig användarlista.");
+                }
+                if (result.profiles.length === 0) {
+                    peopleSearchStatus.textContent = "Inga användare hittades.";
+                    return;
+                }
+
+                peopleSearchStatus.textContent = `${result.profiles.length} användare hittades.`;
+                result.profiles.forEach(function(profile) {
+                    const row = document.createElement("article");
+                    row.className = "people-search-result";
+
+                    const image = document.createElement("img");
+                    image.src = profile.profilePicture || "normalpfp.svg";
+                    image.alt = "";
+                    image.onerror = function() {
+                        image.onerror = null;
+                        image.src = "normalpfp.svg";
+                    };
+
+                    const name = document.createElement("p");
+                    name.className = "people-search-result-name";
+                    name.textContent = profile.username;
+
+                    const addButton = document.createElement("button");
+                    addButton.className = "add-friend-button";
+                    addButton.type = "button";
+                    addButton.textContent = "Lägg till vän";
+                    addButton.addEventListener("click", async function() {
+                        addButton.disabled = true;
+                        addButton.textContent = "Skickar...";
+                        try {
+                            const addResponse = await fetch("/api/users/requests", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ fromEmail: account.email, toId: profile.id })
+                            });
+                            if (!addResponse.ok) {
+                                throw new Error(`Servern svarade med status ${addResponse.status}.`);
+                            }
+                            const addResult = await addResponse.json();
+                            addButton.textContent = addResult.status === "accepted"
+                                ? "Redan vänner"
+                                : "Förfrågan skickad";
+                        } catch (error) {
+                            console.error("Kunde inte skicka vänförfrågan:", error);
+                            addButton.disabled = false;
+                            addButton.textContent = "Försök igen";
+                        }
+                    });
+
+                    row.append(image, name, addButton);
+                    peopleSearchResults.append(row);
+                });
+            } catch (error) {
+                console.error("Kunde inte söka efter användare:", error);
+                peopleSearchStatus.textContent = "Sökningen misslyckades. Försök igen.";
+            }
         });
-    });
+    }
 
     if (profileFriendsToggle && profileFriendsList) {
         profileFriendsToggle.addEventListener("click", function() {
