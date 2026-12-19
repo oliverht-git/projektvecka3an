@@ -37,7 +37,7 @@ body {
     font-size: 20px;
     position: fixed;
     left: 72%;
-    top: 1vh;
+    top: 2vh;
 }
 
 .title {
@@ -45,7 +45,7 @@ body {
     margin: 0 0;
     text-align: center;
     position: fixed;
-    top: 1vh;
+    top: 2vh;
     left: 1px;
 }
 
@@ -54,7 +54,7 @@ body {
     margin: 0 0;
     text-align: center;
     position: fixed;
-    top: 1vh;
+    top: 2vh;
     left: 50%;
     transform: translateX(-50%);
 }
@@ -69,7 +69,7 @@ a {
 }
 
 .account-name {
-    font-size: 24px;
+    font-size: 28px;
     position: fixed;
     top: 2vh;
     left: 82%;
