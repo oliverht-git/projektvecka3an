@@ -1,5 +1,11 @@
 const ACCOUNT_STORAGE_PREFIX = "lbsradarn.passwordHash:";
 const ACTIVE_ACCOUNT_KEY = "lbsradarn.activeAccount";
+const DEFAULT_THEME_COLOR = "#000000";
+const SOCIAL_NETWORKS = {
+    instagram: { label: "Instagram", domain: "instagram.com" },
+    tiktok: { label: "TikTok", domain: "tiktok.com" },
+    snapchat: { label: "Snapchat", domain: "snapchat.com" }
+};
 
 function getActiveAccount() {
     const email = localStorage.getItem(ACTIVE_ACCOUNT_KEY);
@@ -37,6 +43,79 @@ function saveActiveAccount(account) {
     localStorage.setItem(ACCOUNT_STORAGE_PREFIX + email, JSON.stringify(accountData));
 }
 
+// Choose readable text for the saved background color and share it across signed-in pages.
+function applyAccountTheme(account) {
+    const storedColor = account && typeof account.themeColor === "string"
+        ? account.themeColor
+        : DEFAULT_THEME_COLOR;
+    const backgroundColor = /^#[0-9a-f]{6}$/i.test(storedColor) ? storedColor : DEFAULT_THEME_COLOR;
+    const linearChannels = [1, 3, 5].map(function(start) {
+        const channel = parseInt(backgroundColor.slice(start, start + 2), 16) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = 0.2126 * linearChannels[0]
+        + 0.7152 * linearChannels[1]
+        + 0.0722 * linearChannels[2];
+    document.documentElement.style.setProperty("--lbs-theme-background", backgroundColor);
+    document.documentElement.style.setProperty(
+        "--lbs-theme-foreground",
+        luminance > 0.45 ? "#111111" : "#ffffff"
+    );
+}
+
+// Accept only HTTPS URLs belonging to the matching social network.
+function normalizeSocialLink(platform, value) {
+    const link = typeof value === "string" ? value.trim() : "";
+    if (!link) {
+        return null;
+    }
+
+    const network = SOCIAL_NETWORKS[platform];
+    if (!network || link.length > 200) {
+        return false;
+    }
+
+    try {
+        const parsedLink = new URL(link);
+        if (
+            parsedLink.protocol !== "https:"
+            || parsedLink.username
+            || parsedLink.password
+            || (parsedLink.hostname !== network.domain
+                && !parsedLink.hostname.endsWith(`.${network.domain}`))
+        ) {
+            return false;
+        }
+        return parsedLink.toString();
+    } catch {
+        return false;
+    }
+}
+
+// Build profile links as text-based anchors so saved values are never inserted as HTML.
+function renderSocialLinks(container, socialLinks) {
+    if (!container) {
+        return;
+    }
+
+    container.replaceChildren();
+    Object.entries(SOCIAL_NETWORKS).forEach(function([platform, network]) {
+        const safeLink = normalizeSocialLink(platform, socialLinks && socialLinks[platform]);
+        if (!safeLink) {
+            return;
+        }
+
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = safeLink;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = network.label;
+        item.append(link);
+        container.append(item);
+    });
+}
+
 function displayname() {
     const displayName = document.getElementById("display-name");
     if (!displayName) {
@@ -69,6 +148,8 @@ function displayProfilePicture(profilePictureOverride) {
     });
 }
 
+// Apply each account's saved theme before rendering the current page.
+applyAccountTheme(getActiveAccount());
 displayname();
 displayProfilePicture();
 
@@ -184,6 +265,7 @@ if (profileCard) {
     const profileCardName = document.getElementById("profile-card-name");
     const profileCardStatus = document.getElementById("profile-card-status");
     const profileCardFeedback = document.getElementById("profile-card-feedback");
+    const profileCardSocialLinks = document.getElementById("profile-card-social-links");
     const yesButton = document.getElementById("yes");
     const noButton = document.getElementById("no");
     const reportProfileButton = document.getElementById("report-profile-button");
@@ -213,6 +295,7 @@ if (profileCard) {
             reportProfileButton.hidden = false;
         }
         profileCardName.textContent = profile.username;
+        renderSocialLinks(profileCardSocialLinks, profile.socialLinks);
         profileCardFeedback.textContent = "";
         profileCardPicture.onerror = function() {
             profileCardPicture.onerror = null;
@@ -755,14 +838,96 @@ if (friendsSidebar || profileFriendsToggle) {
 
 window.addEventListener("storage", function(event) {
     if (event.key === ACTIVE_ACCOUNT_KEY || (event.key && event.key.startsWith(ACCOUNT_STORAGE_PREFIX))) {
+        applyAccountTheme(getActiveAccount());
         displayname();
         displayProfilePicture();
     }
 });
 
+// Save the profile's color choice on the account so it follows the user between pages.
+const themeColorPicker = document.getElementById("color-switch");
+if (themeColorPicker) {
+    const account = getActiveAccount();
+    const initialColor = account && /^#[0-9a-f]{6}$/i.test(account.themeColor)
+        ? account.themeColor
+        : DEFAULT_THEME_COLOR;
+    themeColorPicker.value = initialColor;
+    applyAccountTheme(account);
 
+    themeColorPicker.addEventListener("input", function() {
+        const activeAccount = getActiveAccount();
+        if (!activeAccount) {
+            alert("Du måste vara inloggad för att spara ett färgtema.");
+            return;
+        }
 
-function acceptTerms(){
-    localStorage.setItem("termsAccepted", "true");
-    document.querySelector(".terms-container").style.display = "none";
+        activeAccount.themeColor = themeColorPicker.value;
+        try {
+            saveActiveAccount(activeAccount);
+            applyAccountTheme(activeAccount);
+        } catch (error) {
+            console.error("Kunde inte spara färgtemat:", error);
+            alert("Färgtemat kunde inte sparas. Kontrollera webbläsarens lagringsutrymme.");
+        }
+    });
+}
+
+// Load and persist the account's social links, and publish them to the shared profile record.
+const profileSocialForm = document.getElementById("profile-social-form");
+if (profileSocialForm) {
+    const profileSocialStatus = document.getElementById("profile-social-status");
+    const profileSocialList = document.getElementById("profile-social-links");
+    const activeAccount = getActiveAccount();
+    const socialLinks = activeAccount && activeAccount.socialLinks
+        ? activeAccount.socialLinks
+        : {};
+
+    Object.keys(SOCIAL_NETWORKS).forEach(function(platform) {
+        const field = profileSocialForm.elements.namedItem(platform);
+        if (field && socialLinks[platform]) {
+            field.value = socialLinks[platform];
+        }
+    });
+    renderSocialLinks(profileSocialList, socialLinks);
+
+    profileSocialForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+        const account = getActiveAccount();
+        if (!account) {
+            profileSocialStatus.textContent = "Logga in för att spara sociala medier.";
+            return;
+        }
+
+        const updatedLinks = {};
+        for (const platform of Object.keys(SOCIAL_NETWORKS)) {
+            const field = profileSocialForm.elements.namedItem(platform);
+            const normalizedLink = normalizeSocialLink(platform, field ? field.value : "");
+            if (normalizedLink === false) {
+                profileSocialStatus.textContent = `Ange en giltig HTTPS-länk till ${SOCIAL_NETWORKS[platform].label}.`;
+                return;
+            }
+            updatedLinks[platform] = normalizedLink;
+        }
+
+        profileSocialStatus.textContent = "Sparar länkar...";
+        try {
+            const response = await fetch("/api/users/profile", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: account.email, socialLinks: updatedLinks })
+            });
+            if (!response.ok) {
+                const result = await response.json().catch(() => ({}));
+                throw new Error(result.error || `Servern svarade med status ${response.status}.`);
+            }
+
+            account.socialLinks = updatedLinks;
+            saveActiveAccount(account);
+            renderSocialLinks(profileSocialList, updatedLinks);
+            profileSocialStatus.textContent = "Dina sociala medier har sparats.";
+        } catch (error) {
+            console.error("Kunde inte spara sociala medier:", error);
+            profileSocialStatus.textContent = "Länkarna kunde inte sparas. Kontrollera anslutningen och försök igen.";
+        }
+    });
 }

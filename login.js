@@ -9,7 +9,9 @@ function getAccountKey(email) {
 }
 
 function showScreen(screenId) {
+    document.getElementById("welcome-screen").hidden = screenId !== "welcome-screen";
     document.getElementById("signup-screen").hidden = screenId !== "signup-screen";
+    document.getElementById("terms-screen").hidden = screenId !== "terms-screen";
     document.getElementById("username-screen").hidden = screenId !== "username-screen";
     document.getElementById("login-screen").hidden = screenId !== "login-screen";
 }
@@ -120,12 +122,36 @@ signupForm.addEventListener("submit", async function(event) {
             email: email.trim().toLowerCase(),
             passwordHash: await hashPassword(password)
         };
-        showScreen("username-screen");
-        document.getElementById("create-display-name").focus();
+        // Show the terms step before collecting the public display name.
+        showScreen("terms-screen");
+        document.getElementById("accept-terms-checkbox").focus();
     } catch (error) {
         console.error("Kunde inte förbereda kontot:", error);
         alert("Kontot kunde inte förberedas. Försök igen.");
     }
+});
+
+const termsForm = document.getElementById("terms-form");
+termsForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    if (!pendingAccount) {
+        showScreen("signup-screen");
+        alert("Kontot kunde inte hittas. Börja om med att skapa ett konto.");
+        return;
+    }
+
+    // Continue only after the user has checked the required acceptance box.
+    pendingAccount.termsAccepted = true;
+    showScreen("username-screen");
+    document.getElementById("create-display-name").focus();
+});
+
+document.getElementById("cancel-terms-button").addEventListener("click", function() {
+    // Discard the temporary account details when signup is cancelled.
+    pendingAccount = null;
+    termsForm.reset();
+    showScreen("signup-screen");
 });
 
 const usernameForm = document.getElementById("username-form");
@@ -155,7 +181,8 @@ usernameForm.addEventListener("submit", function(event) {
 
         const account = {
             username: username,
-            passwordHash: pendingAccount.passwordHash
+            passwordHash: pendingAccount.passwordHash,
+            termsAccepted: pendingAccount.termsAccepted === true
         };
         localStorage.setItem(accountKey, JSON.stringify(account));
         document.getElementById("user-username").value = pendingAccount.email;

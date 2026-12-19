@@ -2,7 +2,7 @@ body {
     color: white;
     font-size: 16px;
     font-family: 'new times roman';
-    background-color: black;
+    background-color: var(--lbs-theme-background, black);
     margin: 0;
     padding: 0;
     min-height: 100vh;
@@ -17,7 +17,7 @@ form {
 }
 
 .navbar {
-    background-color: black;
+    background-color: var(--lbs-theme-background, black);
     padding: 20px;
     color: white;
     font-size: 18px;
@@ -31,6 +31,26 @@ form {
     left: 50%;
     transform: translateX(-50%);
     top: 0;
+}
+
+.terms-screen {
+    width: min(600px, calc(100% - 32px));
+    margin: 120px auto 32px;
+}
+
+.terms-copy {
+    padding: 16px;
+    border: 2px solid white;
+}
+
+.terms-screen form {
+    gap: 12px;
+}
+
+.terms-screen form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .lärare-box{

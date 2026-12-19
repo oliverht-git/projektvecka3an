@@ -21,7 +21,7 @@
 
 <aside id="friends-sidebar" class="friend-sidebar" aria-labelledby="friends-sidebar-title">
         <button id="incoming-requests-toggle" class="sidebar-section-toggle" type="button" aria-expanded="false" aria-controls="incoming-requests">
-            <span>Förfrågningar</span>
+            <span>Vänförfrågningar</span>
             <span id="incoming-requests-count" class="sidebar-count">0</span>
         </button>
         <section id="incoming-requests" class="incoming-requests" aria-label="Inkommande förfrågningar" hidden>
@@ -63,19 +63,6 @@
 
 <body>
 
-    <div class="terms-container" hidden>
-        <h1>Användarvillkor</h1>
-        <p>Ingen nakenhet eller NSFW ska delas mellan användare eller vara med i profiler kommer leda till instant terminering av kontot och eventuellt ip blockering.</p>
-        <p>Diskriminering är totalförbjud och kommer leda till temporär avstängning av kontot om det upprepas kommer kontot bli terminerat.</p>
-        <p></p>
-        <!--<button class="accept" onclick="acceptTerms()">godkänn</button>-->
-    </div>
-
-
-
-
-
-
 <section id="notifications" class="notifications" aria-labelledby="notifications-title">
     <h2 id="notifications-title">Notiser</h2>
     <p id="notifications-status" role="status" aria-live="polite">Laddar notiser...</p>
@@ -88,6 +75,7 @@
         <img id="profile-card-picture" src="normalpfp.svg" alt="Profilbild">
         <div class="profile-card-details">
             <h3 id="profile-card-name"></h3>
+            <ul id="profile-card-social-links" class="profile-social-links" aria-label="Sociala medier"></ul>
             <p id="profile-card-feedback" aria-live="polite"></p>
             <button id="report-profile-button" class="report-button" type="button" data-report-type="profile" hidden>
                 Anmäl profilbild

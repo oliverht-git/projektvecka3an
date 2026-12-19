@@ -15,6 +15,48 @@ function sendJson(response, statusCode, data) {
     response.end(JSON.stringify(data));
 }
 
+// Keep public profile links on HTTPS and on the matching social platform.
+function normalizeSocialLinks(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+        return null;
+    }
+
+    const platforms = {
+        instagram: "instagram.com",
+        tiktok: "tiktok.com",
+        snapchat: "snapchat.com"
+    };
+    const links = {};
+    for (const [platform, domain] of Object.entries(platforms)) {
+        const link = typeof value[platform] === "string" ? value[platform].trim() : "";
+        if (!link) {
+            links[platform] = null;
+            continue;
+        }
+
+        if (link.length > 200) {
+            return null;
+        }
+
+        let parsedLink;
+        try {
+            parsedLink = new URL(link);
+        } catch {
+            return null;
+        }
+        if (
+            parsedLink.protocol !== "https:"
+            || parsedLink.username
+            || parsedLink.password
+            || (parsedLink.hostname !== domain && !parsedLink.hostname.endsWith(`.${domain}`))
+        ) {
+            return null;
+        }
+        links[platform] = parsedLink.toString();
+    }
+    return links;
+}
+
 function isPasswordHash(value) {
     return typeof value === "string" && (
         /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(value)
@@ -594,7 +636,12 @@ function createServer() {
                                 : "Användare",
                             profilePicture: typeof user.profilePicture === "string"
                                 ? user.profilePicture
-                                : null
+                                : null,
+                            socialLinks: normalizeSocialLinks(user.socialLinks) || {
+                                instagram: null,
+                                tiktok: null,
+                                snapchat: null
+                            }
                         };
                     })
                     .filter(profile => !searchTerm || profile.username.toLowerCase().includes(searchTerm));
@@ -1029,14 +1076,22 @@ function createServer() {
                 const email = body && typeof body.email === "string"
                     ? body.email.trim().toLowerCase()
                     : "";
-                const profilePicture = body && typeof body.profilePicture === "string"
+                const hasProfilePicture = body && Object.prototype.hasOwnProperty.call(body, "profilePicture");
+                const profilePicture = hasProfilePicture && typeof body.profilePicture === "string"
                     ? body.profilePicture
                     : "";
-                if (!email || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(profilePicture)) {
-                    sendJson(response, 400, { error: "A valid email and JPEG profile picture are required." });
+                const hasSocialLinks = body && Object.prototype.hasOwnProperty.call(body, "socialLinks");
+                const socialLinks = hasSocialLinks ? normalizeSocialLinks(body.socialLinks) : null;
+                if (
+                    !email
+                    || (!hasProfilePicture && !hasSocialLinks)
+                    || (hasProfilePicture && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(profilePicture))
+                    || (hasSocialLinks && !socialLinks)
+                ) {
+                    sendJson(response, 400, { error: "A valid profile picture or social links are required." });
                     return;
                 }
-                if (profilePicture.length > MAX_PROFILE_PICTURE_LENGTH) {
+                if (hasProfilePicture && profilePicture.length > MAX_PROFILE_PICTURE_LENGTH) {
                     sendJson(response, 413, { error: "Profile picture is too large." });
                     return;
                 }
@@ -1046,7 +1101,12 @@ function createServer() {
                     if (!user) {
                         return false;
                     }
-                    user.profilePicture = profilePicture;
+                    if (hasProfilePicture) {
+                        user.profilePicture = profilePicture;
+                    }
+                    if (hasSocialLinks) {
+                        user.socialLinks = socialLinks;
+                    }
                     return true;
                 });
                 if (!updated) {

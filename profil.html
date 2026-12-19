@@ -16,21 +16,34 @@
         <img id="profile-picture-display" class="profile-picture" src="normalpfp.svg" alt="Profilbild">
         </button>
         <input type="file" id="profile-picture-input" accept="image/*" style="display: none;">
-        <main>
-            <section id="profile-screen">
-            <h1 class="h1">Profil</h1>
-            </section>
-        </main>
     </div>
-
-
-<div id="profile-theme-switch" class="theme-switch-sidebar">
-    <label for="color-switch">Byta tema</label>
-    <input id="color-switch" type="color" value="#111"/>
-</div> 
-
-
-
+    <main>
+        <section id="profile-screen">
+            <h1 class="h1">Profil</h1>
+                <!-- These fields edit account-specific settings and public profile links. -->
+                <section class="profile-settings" aria-labelledby="profile-social-heading">
+                    <h2 id="profile-social-heading">Sociala medier</h2>
+                    <p>Lägg till länkar som ska visas på din profil. Lämna fält tomma om du inte vill visa en länk.</p>
+                    <form id="profile-social-form">
+                        <label for="instagram-link">Instagram-länk</label>
+                        <input id="instagram-link" name="instagram" type="url" inputmode="url" placeholder="https://www.instagram.com/dittnamn">
+                        <label for="tiktok-link">TikTok-länk</label>
+                        <input id="tiktok-link" name="tiktok" type="url" inputmode="url" placeholder="https://www.tiktok.com/@dittnamn">
+                        <label for="snapchat-link">Snapchat-länk</label>
+                        <input id="snapchat-link" name="snapchat" type="url" inputmode="url" placeholder="https://www.snapchat.com/add/dittnamn">
+                        <button type="submit">Spara sociala medier</button>
+                        <p id="profile-social-status" role="status" aria-live="polite"></p>
+                    </form>
+                    <h3>Dina profillänkar</h3>
+                    <ul id="profile-social-links" class="profile-social-links" aria-label="Dina sociala medier"></ul>
+                </section>
+                <section class="profile-settings" aria-labelledby="profile-theme-heading">
+                    <h2 id="profile-theme-heading">Färgtema</h2>
+                    <label for="color-switch">Välj bakgrundsfärg för webbplatsen</label>
+                    <input id="color-switch" type="color" value="#000000">
+                </section>
+        </section>
+    </main>
 
 </body>
 <script src="account.js"></script>

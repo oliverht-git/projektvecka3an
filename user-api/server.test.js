@@ -131,6 +131,42 @@ test("shares profile pictures without exposing user email addresses", async () =
     assert.equal(JSON.stringify(result).includes("@"), false);
 });
 
+test("saves HTTPS social links and returns them with public profiles", async () => {
+    const loginResponse = await fetch(`${baseUrl}/api/users/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "social@example.com", username: "Social User" })
+    });
+    assert.equal(loginResponse.status, 200);
+
+    const socialLinks = {
+        instagram: "https://www.instagram.com/social.user/",
+        tiktok: "https://www.tiktok.com/@social.user",
+        snapchat: null
+    };
+    const saveResponse = await fetch(`${baseUrl}/api/users/profile`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "social@example.com", socialLinks })
+    });
+    assert.equal(saveResponse.status, 200);
+
+    const profilesResponse = await fetch(`${baseUrl}/api/users/profiles`);
+    const { profiles } = await profilesResponse.json();
+    const socialProfile = profiles.find(profile => profile.username === "Social User");
+    assert.deepEqual(socialProfile.socialLinks, socialLinks);
+
+    const invalidLinkResponse = await fetch(`${baseUrl}/api/users/profile`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            email: "social@example.com",
+            socialLinks: { instagram: "javascript:alert(1)" }
+        })
+    });
+    assert.equal(invalidLinkResponse.status, 400);
+});
+
 test("does not return duplicate accounts in the profile list", async () => {
     const loginResponse = await fetch(`${baseUrl}/api/users/login`, {
         method: "POST",

@@ -3,10 +3,10 @@
 }
 
 body {
-    color: white;
+    color: var(--lbs-theme-foreground, white);
     font-size: 16px;
     font-family: 'new times roman';
-    background-color: black;
+    background-color: var(--lbs-theme-background, black);
     margin: 0;
     padding: 0 0 0 var(--friend-sidebar-width);
     box-sizing: border-box;
@@ -19,13 +19,13 @@ body {
     text-align: center;
     position: fixed;
     top: 2vh;
-    left: 1px;
+    left: 3vw;
 }
 
 .navbar {
-    background-color: black;
+    background-color: var(--lbs-theme-background, black);
     padding: 0;
-    color: white;
+    color: var(--lbs-theme-foreground, white);
     font-size: 18px;
     font-family: 'new times roman';
     margin: 0;
@@ -62,7 +62,7 @@ body {
     background-color: white;
     color: black;
     border: 2px solid white;
-    font-size: 20px;
+    font-size: 28px;
     position: fixed;
     left: 72%;
     top: 2vh
@@ -72,7 +72,7 @@ body {
     background-color: white;
     color: black;
     border: 2px solid white;
-    font-size: 20px;
+    font-size: 28px;
     position: fixed;
     left: 62%;
     top: 2vh;
@@ -81,7 +81,7 @@ body {
 
 
 a {
-    color: white;
+    color: var(--lbs-theme-foreground, white);
     text-decoration: none;
     margin: 0 10px;
     padding: 5px 10px;
@@ -131,7 +131,7 @@ div .hide-signup-form {
 
 
 .account-name {
-    font-size: 24px;
+    font-size: 28px;
     position: fixed;
     top: 2vh;
     left: 82%;
@@ -139,7 +139,7 @@ div .hide-signup-form {
     margin: 0;
     text-align: center;
     overflow-wrap: anywhere;
-    color: white;
+    color: var(--lbs-theme-foreground, white);
 }
 
 
@@ -558,17 +558,19 @@ div .hide-signup-form {
     margin-top: 40px;
 }
 
-.terms-container {
-    max-width: 600px;
-    margin: 150px auto 0;
-    padding: 1em;
-    border: solid 2px white;
-    display: hidden;
+.profile-social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
 }
 
-.accept {
-    left: 50%;
-    transform: translateX(-50%);
-    position: fixed;
-
+.profile-social-links a {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid #888;
+    border-radius: 16px;
+    color: white;
 }
